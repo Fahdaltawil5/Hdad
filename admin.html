@@ -152,6 +152,32 @@
   </div>
 </div>
 
+<!-- نافذة تعديل العمل -->
+<div id="editModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(15,30,54,0.8); z-index:999; align-items:center; justify-content:center; padding:15px;">
+  <div style="background:#fff; width:100%; max-width:450px; padding:20px; border-radius:14px; position:relative; max-height:90vh; overflow-y:auto;">
+    <button type="button" onclick="closeEditModal()" style="position:absolute; top:15px; left:15px; background:#fee2e2; color:#dc2626; border:none; padding:5px 10px; border-radius:6px; font-weight:bold; cursor:pointer;">إغلاق X</button>
+    <h4 class="card-title">✏️ تعديل بيانات العمل</h4>
+    <input type="hidden" id="editRowNum">
+    <input type="hidden" id="editOldImage">
+
+    <label>القسم:</label>
+    <select id="editCat"></select>
+
+    <label>عنوان العمل:</label>
+    <input type="text" id="editTitle">
+
+    <label>وصف العمل:</label>
+    <textarea id="editDesc" rows="2"></textarea>
+
+    <label>تغيير الصورة (اختياري - اتركه فارغاً للإبقاء على الحالية):</label>
+    <input type="file" id="editImg" accept="image/*">
+
+    <button type="button" class="btn-main" id="btnSaveEdit" onclick="saveWorkEdit()">💾 حفظ التعديلات</button>
+    <p id="editMsg" style="text-align:center; color:#16a34a; font-weight:bold; margin:8px 0 0;"></p>
+  </div>
+</div>
+
+  
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js";></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js";></script>
 
@@ -301,7 +327,7 @@
     setTimeout(loadData, 1800);
   }
 
-  function renderFilteredWorks() {
+    function renderFilteredWorks() {
     const selected = document.getElementById('filterCat').value;
     const list = selected === "ALL" ? allWorksCache : allWorksCache.filter(w => w.cat === selected);
     const container = document.getElementById('worksList');
@@ -317,11 +343,15 @@
             <span class="work-badge">${catNames[w.cat] || w.cat}</span>
             <h5 class="work-title">${w.title}</h5>
           </div>
-          <button class="btn-del" onclick="delRow(${w.row}, this)">🗑️ حذف العمل</button>
+          <div style="display:flex; gap:6px; margin-top:6px;">
+            <button class="btn-del" style="background:#e0f2fe; color:#0284c7;" onclick="openEditModal(${w.row})">✏️ تعديل</button>
+            <button class="btn-del" onclick="delRow(${w.row}, this)">🗑️ حذف</button>
+          </div>
         </div>
       </div>
     `).join('');
   }
+
 
   async function loadData() {
     const res = await fetch(API + "?t=" + Date.now());
