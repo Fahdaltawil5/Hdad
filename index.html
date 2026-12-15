@@ -523,128 +523,11 @@ section + br, div + br {
 
 </head>
 <body>
-  <div id="secretAdminModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.85); z-index:99999; overflow-y:auto; padding:20px; font-family:'Cairo',sans-serif;">
-    <div style="background:#ffffff; max-width:500px; margin:20px auto; padding:25px; border-radius:10px; position:relative; text-align:right;">
-        <button type="button" onclick="document.getElementById('secretAdminModal').style.display='none'" style="position:absolute; top:15px; left:15px; background:#dc2626; color:white; border:none; border-radius:5px; padding:5px 12px; cursor:pointer; font-weight:bold;">إغلاق X</button>
-        
-        <div id="loginSection">
-            <h3 style="color:#0f1e36; margin-bottom:15px; text-align:center;">لوحة تحكم أبو سالم</h3>
-            <input type="text" id="adminPass" placeholder="أدخل كلمة المرور (.... )" style="width:100%; padding:12px; margin-bottom:12px; border:1px solid #ccc; border-radius:5px; font-size:16px;">
-            <button type="button" onclick="verifyAdmin()" style="width:100%; padding:12px; background:#0f1e36; color:white; border:none; border-radius:5px; font-weight:bold; font-size:16px; cursor:pointer;">دخول</button>
-        </div>
 
-        <div id="panelSection" style="display: none; text-align: right;">
-    
-    <!-- 1. -->
-    <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 15px; margin-bottom: 15px;">
-        <h4 style="margin: 0 0 12px; color: #0f1e36; border-bottom: 2px solid #de9100; padding-bottom: 6px;">📸 إضافة عمل جديد للموقع</h4>
-        
-        <label style="display: block; font-size: 13px; font-weight: bold; margin-bottom: 5px;">اختر القسم:</label>
-        <select id="workCategory" style="width: 100%; padding: 10px; border-radius: 6px; border: 1px solid #cbd5e1; margin-bottom: 10px;">
-            <optgroup label="قسم خدماتنا (قائمة منسدلة)">
-                <option value="box-mazallat">مظلات (خدماتنا)</option>
-                <option value="box-sawater">سواتر (خدماتنا)</option>
-                <option value="box-hangars">هناجر (خدماتنا)</option>
-                <option value="box-pergolas">برجولات (خدماتنا)</option>
-                <option value="box-sandwich">ساندوتش بانل (خدماتنا)</option>
-                <option value="box-cladding">كلادينج (خدماتنا)</option>
-                <option value="box-fences">شبوك (خدماتنا)</option>
-                <option value="box-tents">بيوت شعر (خدماتنا)</option>
-            </optgroup>
-            <optgroup label="قسم من أعمالنا (نافذة منبثقة)">
-                <option value="work-sawater">سواتر (من أعمالنا)</option>
-                <option value="work-mazallat">مظلات (من أعمالنا)</option>
-                <option value="work-tents">خيام وبيوت شعر (من أعمالنا)</option>
-                <option value="work-pergolas">برجولات (من أعمالنا)</option>
-                <option value="work-hangars">هناجر (من أعمالنا)</option>
-                <option value="work-qarmid">قرميد (من أعمالنا)</option>
-            </optgroup>
-        </select>
-
-        <input type="text" id="workTitle" placeholder="عنوان العمل (اختياري)" style="width: 100%; padding: 10px; border-radius: 6px; border: 1px solid #cbd5e1; margin-bottom: 10px; box-sizing: border-box;">
-        <textarea id="workDesc" placeholder="وصف مختصر للعمل (اختياري)" rows="2" style="width: 100%; padding: 10px; border-radius: 6px; border: 1px solid #cbd5e1; margin-bottom: 10px; box-sizing: border-box;"></textarea>
-        
-        <label style="display: block; font-size: 13px; font-weight: bold; margin-bottom: 5px;">اختر صورة العمل:</label>
-        <input type="file" id="workImage" accept="image/*" style="width: 100%; margin-bottom: 12px;">
-        
-        <button type="button" id="publishBtn" onclick="publishWork()" style="width: 100%; background: #de9100; color: #fff; border: none; padding: 12px; border-radius: 6px; font-weight: bold; font-size: 15px; cursor: pointer;">نشر العمل الآن 🚀</button>
-        <p id="uploadMsg" style="margin: 8px 0 0; font-size: 13px; font-weight: bold; text-align: center;"></p>
-    </div>
-
-    <!-- 2.  -->
-    <div style="margin-bottom: 15px;">
-        <button type="button" onclick="toggleSectionsManager(this)" style="width: 100%; background: #0f1e36; color: #fff; border: none; padding: 12px 15px; border-radius: 8px; font-weight: bold; font-size: 14px; cursor: pointer; display: flex; justify-content: space-between; align-items: center;">
-            <span>⚙️ إدارة أقسام الموقع (إضافة / إخفاء)</span>
-            <span class="sec-mgr-arrow" style="color: #de9100; transition: transform 0.3s;">▼</span>
-        </button>
-
-        <div id="sectionsManagerBox" style="display: none; background: #f8fafc; border: 1px solid #cbd5e1; border-top: none; border-radius: 0 0 10px 10px; padding: 15px;">
-            
-            <!--  -->
-            <div style="background: #fff; padding: 12px; border-radius: 8px; border: 1px solid #e2e8f0; margin-bottom: 15px;">
-                <strong style="display: block; margin-bottom: 8px; color: #0f1e36; font-size: 14px;">➕ إضافة قسم / نافذة جديدة:</strong>
-                <select id="newSecLocation" style="width: 100%; padding: 9px; border-radius: 6px; border: 1px solid #cbd5e1; margin-bottom: 8px;">
-                    <option value="portfolio">قسم من أعمالنا (يفتح نافذة منبثقة)</option>
-                    <option value="services">قسم خدماتنا (يفتح قائمة منسدلة)</option>
-                </select>
-                <input type="text" id="newSecName" placeholder="اسم القسم الجديد" style="width: 100%; padding: 9px; border-radius: 6px; border: 1px solid #cbd5e1; margin-bottom: 8px; box-sizing: border-box;">
-                <textarea id="newSecDesc" placeholder="وصف مختصر للقسم" rows="2" style="width: 100%; padding: 9px; border-radius: 6px; border: 1px solid #cbd5e1; margin-bottom: 8px; box-sizing: border-box;"></textarea>
-                <input type="file" id="newSecImage" accept="image/*" style="width: 100%; margin-bottom: 10px;">
-                <button type="button" id="addSecBtn" onclick="createNewSection()" style="width: 100%; background: #0f1e36; color: #fff; border: none; padding: 10px; border-radius: 6px; font-weight: bold; cursor: pointer;">إضافة القسم الآن</button>
-                <p id="secMsg" style="margin: 6px 0 0; font-size: 13px; font-weight: bold; text-align: center;"></p>
-            </div>
-
-            <!--  -->
-            <div style="margin-bottom: 15px;">
-                <strong style="display: block; margin-bottom: 6px; color: #0f1e36; font-size: 14px;">📌 الأقسام الإضافية المنشأة:</strong>
-                <div id="customSectionsList" style="background: #fff; padding: 8px; border-radius: 6px; border: 1px solid #e2e8f0;"></div>
-            </div>
-
-            <!--  -->
-            <div>
-                <strong style="display: block; margin-bottom: 6px; color: #0f1e36; font-size: 14px;">👁️ إظهار أو إخفاء الأقسام الحالية:</strong>
-                <div id="defaultSectionsControl" style="background: #fff; padding: 8px; border-radius: 6px; border: 1px solid #e2e8f0; max-height: 220px; overflow-y: auto;"></div>
-            </div>
-
-        </div>
-    </div>
-
-    <!-- 3.  -->
-    <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 15px;">
-        <h4 style="margin: 0 0 10px; color: #0f1e36;">🗑️ الأعمال المنشورة حالياً</h4>
-        <div id="adminWorksList" style="max-height: 300px; overflow-y: auto;"></div>
-    </div>
-   
-</div>
-    </div>
-    </div>
-
-<header style="background: #fcedd0e8 !important; padding: 12px 14px !important; position: sticky !important; top: 0 !important; z-index: 9999 !important; box-shadow: 0 2px 10px rgba(0,0,0,0.08) !important; direction: rtl !important;">
-    <div style="max-width: 1200px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 6px;">
-        
-        <!-- 1.  -->
-        <div style="position: relative;">
-            <button type="button" onclick="toggleHeaderNavMenu(event)" aria-label="أقسام الموقع" style="width: 38px; height: 38px; background: #edaf29f2; color: #de9100; border: none; border-radius: 8px; font-size: 20px; font-weight: bold; cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 6px rgba(0,0,0,0.15);">
-                ☰
-            </button>
-
-            <!--  -->
-            <div id="headerNavDropdown" style="display: none; position: absolute; right: 0; top: 46px; background: #a0957ccd; width: 220px; border-radius: 10px; box-shadow: 0 10px 25px rgba(0,0,0,0.22); border: 1px solid #e2e8f0; overflow: hidden; z-index: 10000; text-align: right;">
-                <a href="#" onclick="closeHeaderNavMenu()" style="display: block; padding: 12px 15px; color: #0f1e36; text-decoration: none; font-weight: 800; font-size: 14px; border-bottom: 1px solid #f1f5f9;">🏠 الرئيسية</a>
-                <a href="#services" onclick="closeHeaderNavMenu()" style="display: block; padding: 12px 15px; color: #0f1e36; text-decoration: none; font-weight: 800; font-size: 14px; border-bottom: 1px solid #f1f5f9;">🛠️ خدماتنا المتميزة</a>
-                <a href="#portfolio-section" onclick="closeHeaderNavMenu()" style="display: block; padding: 12px 15px; color: #0f1e36; text-decoration: none; font-weight: 800; font-size: 14px; border-bottom: 1px solid #f1f5f9;">📸 من أعمالنا</a>
-                <a href="#about" onclick="closeHeaderNavMenu()" style="display: block; padding: 12px 15px; color: #0f1e36; text-decoration: none; font-weight: 800; font-size: 14px; border-bottom: 1px solid #f1f5f9;">🏢 من نحن</a>
-                <a href="#contact" onclick="closeHeaderNavMenu()" style="display: block; padding: 12px 15px; color: #ffffff; text-decoration: none; font-weight: 800; font-size: 14px;">📞 تواصل معنا</a>
-            </div>
-        </div>
 <a href="#" style="text-align: center; flex: 1; text-decoration: none !important; display: block; padding: 0 4px;">
     <span id="brandMainTitle" style="display: block; color: #000000 !important;">أبو سالم للحدادة</span>
     <span id="brandSubTitle" style="display: block; font-size: 13px !important; color: #de9100 !important; margin-top: 3px !important; line-height: 1.3 !important;">مظلات وسواتر وبرجولات وهناجر</span>
 </a>
-
-
-
-
 
 
 <a href="tel:0558955159" style="background: #e19c1be8; color: #ffffff !important; padding: 7px 12px; border-radius: 40px; text-decoration: none !important; font-weight: 800 !important; font-size: 12.5px !important; white-space: nowrap; display: inline-flex; align-items: center; gap: 4px; box-shadow: 0 3px 8px rgba(222, 145, 0, 0.3);">
@@ -1102,7 +985,7 @@ function toggleSectionWorks(boxId, cardElement) {
 
     </div>
             <!--الاسئلة الشائعة--> 
-    <section id="faq" style="padding: 40px 15px; max-width: 900px; margin: 0 auto;">
+  <!--  <section id="faq" style="padding: 40px 15px; max-width: 900px; margin: 0 auto;">
   <h2 class="section-title" style="text-align: center; color: #0f1e36; margin-bottom: 25px;">الأسئلة الشائعة</h2>
   <div style="display: flex; flex-direction: column; gap: 12px;">
     
@@ -1132,7 +1015,7 @@ function toggleSectionWorks(boxId, cardElement) {
     </details>
 
   </div>
-</section>
+        </section>--> 
 
 
             
@@ -1152,10 +1035,7 @@ function toggleSectionWorks(boxId, cardElement) {
         </svg>
     </a>
 </div>
-<!--   -->
-<div style="text-align:center; padding:10px; opacity:0.35;">
-    <span onclick="document.getElementById('secretAdminModal').style.display='block'" style="cursor:pointer; font-size:12px; color:#64748b;">⚙️ إدارة الموقع</span>
-</div>
+    </footer>
 
 <script>
 const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwL1qN7Nye-H_cmgn_Qfp9cOKLwTFA9vFNjAdUntpjGayNQX-bOVjwU9xndYn-PRbzq/exec";
@@ -1178,16 +1058,7 @@ var defaultSections = [
     { id: "card-work-qarmid", name: "قرميد (من أعمالنا)" }
 ];
 
-function verifyAdmin() {
-    var pass = document.getElementById('adminPass').value.trim();
-    if (pass === "123456") {
-        document.getElementById('loginSection').style.display = 'none';
-        document.getElementById('panelSection').style.display = 'block';
-        loadSiteWorks();
-    } else {
-        alert("كلمة المرور غير صحيحة!");
-    }
-}
+
 
 function toggleSectionWorks(boxId, cardElement) {
     var box = document.getElementById(boxId);
@@ -1234,74 +1105,7 @@ function closePortfolioModal() {
     document.body.style.overflow = 'auto';
 }
 function resizeImg(file) {
-    return new Promise(function(resolve) {
-        var reader = new FileReader();
-        reader.onload = function(e) {
-            var img = new Image();
-            img.onload = function() {
-                var canvas = document.createElement('canvas');
-                var w = img.width > 800 ? 800 : img.width;
-                canvas.width = w;
-                canvas.height = img.height * (w / img.width);
-                canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
-                resolve(canvas.toDataURL('image/jpeg', 0.75));
-            };
-            img.src = e.target.result;
-        };
-        reader.readAsDataURL(file);
-    });
-}
 
-async function sendToSheet(payload) {
-    await fetch(SCRIPT_URL, {
-        method: "POST",
-        mode: "no-cors",
-        headers: { "Content-Type": "text/plain" },
-        body: JSON.stringify(payload)
-    });
-    setTimeout(loadSiteWorks, 1800);
-}
-
-async function hideDefaultSection(cardId, btnEl) {
-    if (btnEl) { btnEl.disabled = true; btnEl.innerText = "..."; }
-    await sendToSheet({ action: "add", title: "HIDE::" + cardId, desc: "", image: "" });
-}
-
-async function removeWork(rowNum, btnEl) {
-    if (btnEl) { btnEl.disabled = true; btnEl.innerText = "..."; }
-    await sendToSheet({ action: "delete", row: Number(rowNum) });
-}
-
-async function createNewSection() {
-    var loc = document.getElementById('newSecLocation').value;
-    var name = document.getElementById('newSecName').value.trim();
-    var desc = document.getElementById('newSecDesc').value.trim();
-    var fileInput = document.getElementById('newSecImage');
-    var msg = document.getElementById('secMsg');
-    if (!name || !fileInput.files || fileInput.files.length === 0) { msg.innerText = "أكمل البيانات والصورة!"; return; }
-    msg.innerText = "جاري الإنشاء...";
-    var base64Img = await resizeImg(fileInput.files.item(0));
-    var uid = (loc === "portfolio" ? "work-custom-" : "box-custom-") + Date.now();
-    await sendToSheet({ action: "add", title: "SECTION::" + loc + "::" + uid + "::" + name, desc: desc, image: base64Img });
-    msg.innerText = "تمت الإضافة!";
-    document.getElementById('newSecName').value = '';
-    fileInput.value = '';
-}
-
-async function publishWork() {
-    var cat = document.getElementById('workCategory').value;
-    var title = document.getElementById('workTitle').value.trim() || "عمل منفذ";
-    var desc = document.getElementById('workDesc').value.trim();
-    var fileInput = document.getElementById('workImage');
-    var msg = document.getElementById('uploadMsg');
-    if (!fileInput.files || fileInput.files.length === 0) { msg.innerText = "اختر صورة أولاً!"; return; }
-    msg.innerText = "جاري الرفع...";
-    var base64Img = await resizeImg(fileInput.files.item(0));
-    await sendToSheet({ action: "add", title: cat + "::" + title, desc: desc, image: base64Img });
-    msg.innerText = "تم النشر!";
-    document.getElementById('workTitle').value = '';
-    fileInput.value = '';
-}
 
 var servicesMap = {
     "mazallat": "box-mazallat", "box-mazallat": "box-mazallat",
@@ -1318,8 +1122,7 @@ async function loadSiteWorks() {
     var res = await fetch(SCRIPT_URL + "?t=" + new Date().getTime());
     var works = await res.json();
     portfolioStorage = {};
-    var hiddenMap = {}, adminHTML = '', customSecHTML = '';
-    var catSelect = document.getElementById('workCategory');
+    var hiddenMap={}; 
     document.querySelectorAll('.dynamic-added-item, .dynamic-custom-section, .dynamic-option').forEach(function(el) { el.remove(); });
 
     works.forEach(function(item, idx) {
@@ -1330,13 +1133,8 @@ async function loadSiteWorks() {
         } else if (raw.startsWith("SECTION::")) {
             var p = raw.split("::");
             var loc = p.at(1), secId = p.at(2), secName = p.at(3) || "قسم جديد";
-            if (catSelect) {
-                var opt = document.createElement('option');
-                opt.value = secId; opt.className = 'dynamic-option'; opt.text = secName + " (جديد)";
-                catSelect.appendChild(opt);
-            }
-            customSecHTML += '<div style="display:flex; justify-content:space-between; padding:5px 0; border-bottom:1px solid #eee;"><span>' + secName + '</span><button type="button" onclick="removeWork(' + rowNum + ', this)" style="background:#dc2626; color:#fff; border:none; padding:3px 8px; border-radius:4px;">حذف</button></div>';
-            if (loc === "portfolio") {
+            
+                        if (loc === "portfolio") {
                 var pGrid = document.querySelector('#portfolio-section > div:last-child');
                 if (pGrid) pGrid.insertAdjacentHTML('beforeend', '<div class="portfolio-card dynamic-custom-section" onclick="openPortfolioModal(\'' + secId + '\',\'' + secName + '\')" style="cursor:pointer; background:#fff; border-radius:12px; overflow:hidden; border:1px solid #e2e8f0;"><img src="' + item.image + '" style="width:100%!important; height:220px!important; object-fit:cover!important;"><div style="padding:15px; font-weight:bold; color:#fff; background:#0f1e36; display:flex; justify-content:space-between;"><span>' + secName + '</span><span style="color:#de9100;">عرض ↗</span></div></div>');
             } else {
@@ -1346,17 +1144,13 @@ async function loadSiteWorks() {
             }
         }
     });
-
-    var defHTML = '';
+    
     defaultSections.forEach(function(s) {
         var el = document.getElementById(s.id);
         var hid = hiddenMap.hasOwnProperty(s.id);
         if (el) el.style.display = hid ? 'none' : '';
-        defHTML += '<div style="display:flex; justify-content:space-between; padding:5px 0; border-bottom:1px solid #eee; font-size:13px;"><span>' + s.name + '</span>' +
-            (hid ? '<button type="button" onclick="removeWork(' + hiddenMap[s.id] + ', this)" style="background:#16a34a; color:#fff; border:none; padding:2px 8px; border-radius:4px;">إظهار</button>' : '<button type="button" onclick="hideDefaultSection(\'' + s.id + '\', this)" style="background:#64748b; color:#fff; border:none; padding:2px 8px; border-radius:4px;">إخفاء</button>') + '</div>';
-    });
-    if (document.getElementById('defaultSectionsControl')) document.getElementById('defaultSectionsControl').innerHTML = defHTML;
-
+            });
+    
     works.forEach(function(item, idx) {
         var raw = item.title || "";
         if (raw.startsWith("SECTION::") || raw.startsWith("HIDE::")) return;
@@ -1374,12 +1168,9 @@ async function loadSiteWorks() {
                 if (inner) inner.insertAdjacentHTML('beforeend', html); else box.insertAdjacentHTML('beforeend', html);
             }
         }
-        var rowNum = item.row ? Number(item.row) : (idx + 2);
-        adminHTML += '<div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #eee; padding:6px 0;"><div style="display:flex; align-items:center; gap:8px;"><img src="' + item.image + '" style="width:40px; height:40px; object-fit:cover;"><div><strong style="font-size:13px;">' + title + '</strong><br><small style="color:#de9100;">' + cat + '</small></div></div><button type="button" onclick="removeWork(' + rowNum + ', this)" style="background:#dc2626; color:#fff; border:none; padding:4px 8px; border-radius:4px;">حذف</button></div>';
+        
     });
 
-    if (document.getElementById('customSectionsList')) document.getElementById('customSectionsList').innerHTML = customSecHTML || '<small>لا توجد أقسام إضافية.</small>';
-    if (document.getElementById('adminWorksList')) document.getElementById('adminWorksList').innerHTML = adminHTML || '<p>لا توجد أعمال.</p>';
 }
 window.addEventListener("load", loadSiteWorks);
 //    
@@ -1403,17 +1194,7 @@ document.addEventListener("DOMContentLoaded", function() {
     });
 });
 
-  function toggleSectionsManager(btn) {
-    var box = document.getElementById('sectionsManagerBox');
-    var arrow = btn ? btn.querySelector('.sec-mgr-arrow') : null;
-    if (box.style.display === 'none' || box.style.display === '') {
-        box.style.display = 'block';
-        if (arrow) arrow.style.transform = 'rotate(180deg)';
-    } else {
-        box.style.display = 'none';
-        if (arrow) arrow.style.transform = 'rotate(0deg)';
-    }
-}
+  
 
   function toggleHeaderNavMenu(e) {
     e.stopPropagation();
