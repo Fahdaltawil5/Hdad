@@ -3,84 +3,153 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>إدارة الموقع | أبو سالم</title>
+  <title>لوحة التحكم الاحترافية | أبو سالم للحدادة</title>
+  <link href="https://googleapis.com" rel="stylesheet">
   <style>
-    body { font-family: Tahoma, sans-serif; background: #f1f5f9; margin: 0; padding: 15px; color: #0f1e36; }
-    .box { max-width: 500px; margin: 20px auto; background: #fff; padding: 20px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.08); }
-    input, select, textarea, button { width: 100%; padding: 10px; margin-bottom: 10px; border-radius: 6px; border: 1px solid #cbd5e1; box-sizing: border-box; font-family: inherit; }
-    button { border: none; color: #fff; font-weight: bold; cursor: pointer; background: #0f1e36; }
-    .btn-gold { background: #de9100; }
-    .btn-red { background: #dc2626; width: auto; padding: 5px 10px; }
-    .btn-green { background: #16a34a; width: auto; padding: 5px 10px; }
-    .row { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; border-bottom: 1px solid #eee; font-size: 13px; }
-    #panel { display: none; }
+    :root { --primary: #0f1e36; --gold: #de9100; --bg: #f1f5f9; --card: #ffffff; --text: #1e293b; }
+    * { box-sizing: border-box; font-family: 'Cairo', sans-serif; }
+    body { background: var(--bg); color: var(--text); margin: 0; padding: 0; }
+    .login-wrap { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; background: linear-gradient(135deg, #0f1e36 0%, #1e3a8a 100%); }
+    .login-card { background: #fff; width: 100%; max-width: 400px; padding: 30px; border-radius: 16px; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.2); text-align: center; }
+    .login-card h2 { color: var(--primary); margin: 0 0 20px; font-weight: 800; }
+    .navbar { background: var(--primary); color: #fff; padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100; border-bottom: 3px solid var(--gold); }
+    .navbar h3 { margin: 0; font-size: 18px; display: flex; align-items: center; gap: 8px; }
+    .btn-logout { background: rgba(220, 38, 38, 0.9); color: #fff; border: none; padding: 6px 14px; border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 13px; }
+    .container { max-width: 850px; margin: 20px auto; padding: 0 15px 40px; }
+    .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 20px; }
+    .stat-box { background: var(--card); padding: 15px 10px; border-radius: 12px; text-align: center; box-shadow: 0 2px 8px rgba(0,0,0,0.04); border-bottom: 3px solid var(--gold); }
+    .stat-num { font-size: 22px; font-weight: 800; color: var(--primary); display: block; }
+    .stat-lbl { font-size: 12px; color: #64748b; font-weight: 600; }
+    .tabs { display: flex; gap: 8px; background: #e2e8f0; padding: 6px; border-radius: 12px; margin-bottom: 20px; }
+    .tab-btn { flex: 1; padding: 10px 5px; border: none; background: transparent; border-radius: 8px; font-weight: 700; font-size: 14px; color: #475569; cursor: pointer; transition: 0.2s; }
+    .tab-btn.active { background: var(--primary); color: #fff; box-shadow: 0 2px 6px rgba(15,30,54,0.2); }
+    .tab-content { display: none; }
+    .tab-content.active { display: block; animation: fadeIn 0.3s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+    .card { background: var(--card); padding: 20px; border-radius: 14px; box-shadow: 0 2px 10px rgba(0,0,0,0.04); margin-bottom: 18px; }
+    .card-title { margin: 0 0 15px; font-size: 16px; color: var(--primary); border-right: 4px solid var(--gold); padding-right: 10px; font-weight: 800; }
+    label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 5px; color: #334155; }
+    input, select, textarea { width: 100%; padding: 11px 12px; margin-bottom: 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; background: #f8fafc; }
+    .btn-main { width: 100%; padding: 13px; background: var(--gold); color: #fff; border: none; border-radius: 8px; font-size: 15px; font-weight: 800; cursor: pointer; }
+    .btn-dark { background: var(--primary); }
+    .preview-box { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+    .preview-box img { width: 70px; height: 70px; object-fit: cover; border-radius: 8px; border: 2px solid var(--gold); }
+    .works-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(155px, 1fr)); gap: 12px; }
+    .work-item { background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; overflow: hidden; display: flex; flex-direction: column; }
+    .work-item img { width: 100%; height: 130px; object-fit: cover; }
+    .work-info { padding: 10px; flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
+    .work-badge { font-size: 11px; background: #fef3c7; color: #b45309; padding: 2px 8px; border-radius: 20px; display: inline-block; font-weight: 700; margin-bottom: 4px; width: fit-content; }
+    .work-title { font-size: 13px; font-weight: 700; margin: 0 0 8px; color: var(--primary); }
+    .btn-del { width: 100%; padding: 6px; background: #fee2e2; color: #dc2626; border: none; border-radius: 6px; font-weight: 700; font-size: 12px; cursor: pointer; }
+    .sec-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid #f1f5f9; font-size: 14px; font-weight: 600; }
+    .badge-btn { padding: 5px 12px; border-radius: 6px; border: none; font-weight: 700; font-size: 12px; cursor: pointer; }
+    .bg-hide { background: #e2e8f0; color: #475569; }
+    .bg-show { background: #dcfce7; color: #16a34a; }
+    .bg-del { background: #fee2e2; color: #dc2626; }
   </style>
 </head>
 <body>
 
-<div id="loginBox" class="box">
-  <h3 style="text-align:center;">🔐 تسجيل دخول الإدارة</h3>
-  <input type="email" id="email" placeholder="البريد الإلكتروني">
-  <input type="password" id="pass" placeholder="كلمة المرور">
-  <button onclick="doLogin()">دخول</button>
-  <p id="err" style="color:red; text-align:center;"></p>
+<div id="loginBox" class="login-wrap">
+  <div class="login-card">
+    <div style="font-size: 40px; margin-bottom: 10px;">🛡️</div>
+    <h2>إدارة موقع أبو سالم</h2>
+    <input type="email" id="email" placeholder="البريد الإلكتروني">
+    <input type="password" id="pass" placeholder="كلمة المرور">
+    <button class="btn-main btn-dark" onclick="doLogin()">تسجيل الدخول</button>
+    <p id="err" style="color:#dc2626; font-size:13px; margin:10px 0 0; font-weight:700;"></p>
+  </div>
 </div>
 
-<div id="panel" class="box">
-  <button class="btn-red" style="float:left;" onclick="doLogout()">خروج</button>
-  <h3>🛠 لوحة التحكم</h3>
-  <hr>
+<div id="panel" style="display:none;">
+  <div class="navbar">
+    <h3><span>🏗️</span> لوحة تحكم أبو سالم</h3>
+    <button class="btn-logout" onclick="doLogout()">تسجيل خروج</button>
+  </div>
 
-  <h4>📸 إضافة عمل جديد</h4>
-  <select id="cat">
-    <optgroup label="خدماتنا">
-      <option value="box-mazallat">مظلات</option>
-      <option value="box-sawater">سواتر</option>
-      <option value="box-hangars">هناجر</option>
-      <option value="box-pergolas">برجولات</option>
-      <option value="box-sandwich">ساندوتش بانل</option>
-      <option value="box-cladding">كلادينج</option>
-      <option value="box-fences">شبوك</option>
-      <option value="box-tents">بيوت شعر</option>
-    </optgroup>
-    <optgroup label="من أعمالنا">
-      <option value="work-sawater">سواتر (معرض)</option>
-      <option value="work-mazallat">مظلات (معرض)</option>
-      <option value="work-tents">خيام وبيوت شعر (معرض)</option>
-      <option value="work-pergolas">برجولات (معرض)</option>
-      <option value="work-hangars">هناجر (معرض)</option>
-      <option value="work-qarmid">قرميد (معرض)</option>
-    </optgroup>
-  </select>
-  <input type="text" id="wTitle" placeholder="عنوان العمل (اختياري)">
-  <textarea id="wDesc" placeholder="وصف العمل (اختياري)" rows="2"></textarea>
-  <input type="file" id="wImg" accept="image/*">
-  <button class="btn-gold" onclick="addWork()">نشر العمل 🚀</button>
-  <p id="msg1" style="text-align:center; color:green; font-weight:bold;"></p>
+  <div class="container">
+    <div class="stats-grid">
+      <div class="stat-box"><span class="stat-num" id="stWorks">0</span><span class="stat-lbl">الأعمال المنشورة</span></div>
+      <div class="stat-box"><span class="stat-num" id="stActive">14</span><span class="stat-lbl">الأقسام الظاهرة</span></div>
+      <div class="stat-box"><span class="stat-num" id="stHidden">0</span><span class="stat-lbl">الأقسام المخفية</span></div>
+    </div>
 
-  <hr>
-  <h4>➕ إضافة قسم جديد</h4>
-  <select id="sLoc">
-    <option value="portfolio">قسم من أعمالنا (نافذة)</option>
-    <option value="services">قسم خدماتنا (قائمة)</option>
-  </select>
-  <input type="text" id="sName" placeholder="اسم القسم">
-  <textarea id="sDesc" placeholder="وصف القسم" rows="2"></textarea>
-  <input type="file" id="sImg" accept="image/*">
-  <button onclick="addSec()">إنشاء القسم</button>
-  <p id="msg2" style="text-align:center; color:green; font-weight:bold;"></p>
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('tab-add', this)">📸 إضافة عمل</button>
+      <button class="tab-btn" onclick="switchTab('tab-works', this)">🖼️ الأعمال (<span id="tabCount">0</span>)</button>
+      <button class="tab-btn" onclick="switchTab('tab-secs', this)">⚙️ الأقسام</button>
+    </div>
 
-  <hr>
-  <h4>📌 الأقسام الإضافية</h4>
-  <div id="customSecs"></div>
+    <div id="tab-add" class="tab-content active">
+      <div class="card">
+        <h4 class="card-title">نشر صور أعمال جديدة</h4>
+        <label>اختر القسم المناسب:</label>
+        <select id="cat">
+          <optgroup label="قسم خدماتنا (قائمة منسدلة)">
+            <option value="box-mazallat">مظلات (خدماتنا)</option>
+            <option value="box-sawater">سواتر (خدماتنا)</option>
+            <option value="box-hangars">هناجر (خدماتنا)</option>
+            <option value="box-pergolas">برجولات (خدماتنا)</option>
+            <option value="box-sandwich">ساندوتش بانل (خدماتنا)</option>
+            <option value="box-cladding">كلادينج (خدماتنا)</option>
+            <option value="box-fences">شبوك (خدماتنا)</option>
+            <option value="box-tents">بيوت شعر (خدماتنا)</option>
+          </optgroup>
+          <optgroup label="قسم من أعمالنا (معرض الصور)">
+            <option value="work-sawater">سواتر (من أعمالنا)</option>
+            <option value="work-mazallat">مظلات (من أعمالنا)</option>
+            <option value="work-tents">خيام وبيوت شعر (من أعمالنا)</option>
+            <option value="work-pergolas">برجولات (من أعمالنا)</option>
+            <option value="work-hangars">هناجر (من أعمالنا)</option>
+            <option value="work-qarmid">قرميد (من أعمالنا)</option>
+          </optgroup>
+        </select>
+        <label>عنوان العمل (اختياري):</label>
+        <input type="text" id="wTitle" placeholder="مثال: مظلة سيارات لكسان الرياض">
+        <label>وصف مختصر (اختياري):</label>
+        <textarea id="wDesc" placeholder="تفاصيل الخامة أو الضمان..." rows="2"></textarea>
+        <label>اختر صورة أو عدة صور دفعة واحدة:</label>
+        <input type="file" id="wImg" accept="image/*" multiple onchange="previewImages(this)">
+        <div id="imgPreview" class="preview-box"></div>
+        <button class="btn-main" id="btnUpload" onclick="addWork()">نشر العمل الآن 🚀</button>
+        <p id="msg1" style="text-align:center; color:#16a34a; font-weight:700; margin:10px 0 0;"></p>
+      </div>
+    </div>
 
-  <hr>
-  <h4>👁️ إظهار / إخفاء الأقسام</h4>
-  <div id="defSecs"></div>
+    <div id="tab-works" class="tab-content">
+      <div class="card">
+        <h4 class="card-title">الأعمال المنشورة في الموقع</h4>
+        <select id="filterCat" onchange="renderFilteredWorks()" style="margin-bottom:15px;">
+          <option value="ALL">عرض جميع الأقسام</option>
+        </select>
+        <div id="worksList" class="works-grid">جاري تحميل الأعمال...</div>
+      </div>
+    </div>
+    <div id="tab-secs" class="tab-content">
+      <div class="card">
+        <h4 class="card-title">➕ إنشاء قسم جديد</h4>
+        <select id="sLoc">
+          <option value="portfolio">قسم من أعمالنا (معرض منبثق)</option>
+          <option value="services">قسم خدماتنا (قائمة منسدلة)</option>
+        </select>
+        <input type="text" id="sName" placeholder="اسم القسم الجديد">
+        <textarea id="sDesc" placeholder="وصف مختصر للقسم" rows="2"></textarea>
+        <input type="file" id="sImg" accept="image/*">
+        <button class="btn-main btn-dark" onclick="addSec()">إنشاء القسم</button>
+        <p id="msg2" style="text-align:center; color:#16a34a; font-weight:700; margin:10px 0 0;"></p>
+      </div>
 
-  <hr>
-  <h4>🗑️ الأعمال المنشورة</h4>
-  <div id="worksList">جاري التحميل...</div>
+      <div class="card">
+        <h4 class="card-title">📌 الأقسام الإضافية المنشأة</h4>
+        <div id="customSecs"></div>
+      </div>
+
+      <div class="card">
+        <h4 class="card-title">👁️ إظهار أو إخفاء الأقسام الأساسية</h4>
+        <div id="defSecs"></div>
+      </div>
+    </div>
+  </div>
 </div>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js";></script>
@@ -100,7 +169,7 @@
   const auth = firebase.auth();
 
   auth.onAuthStateChanged(function(u) {
-    document.getElementById('loginBox').style.display = u ? 'none' : 'block';
+    document.getElementById('loginBox').style.display = u ? 'none' : 'flex';
     document.getElementById('panel').style.display = u ? 'block' : 'none';
     if (u) loadData();
   });
@@ -108,19 +177,15 @@
   function doLogin() {
     var em = document.getElementById('email').value.trim();
     var pw = document.getElementById('pass').value.trim();
-    if (!em || !pw) { alert("أدخل البريد وكلمة المرور"); return; }
-    auth.signInWithEmailAndPassword(em, pw)
-      .catch(function(e) {
-        alert("خطأ: " + e.message);
-        document.getElementById('err').innerText = e.message;
-      });
+    if (!em || !pw) return;
+    auth.signInWithEmailAndPassword(em, pw).catch(function() {
+      document.getElementById('err').innerText = "خطأ في البريد الإلكتروني أو كلمة المرور";
+    });
   }
-
-  function doLogout() {
-    auth.signOut();
-  }
+  function doLogout() { auth.signOut(); }
 
   const API = "https://script.google.com/macros/s/AKfycbwL1qN7Nye-H_cmgn_Qfp9cOKLwTFA9vFNjAdUntpjGayNQX-bOVjwU9xndYn-PRbzq/exec";
+
 
   const baseSecs = [
     ["card-box-mazallat","مظلات (خدمات)"],["card-box-sawater","سواتر (خدمات)"],
@@ -132,14 +197,43 @@
     ["card-work-hangars","هناجر (معرض)"],["card-work-qarmid","قرميد (معرض)"]
   ];
 
+  const catNames = {
+    "box-mazallat": "مظلات (خدمات)", "box-sawater": "سواتر (خدمات)",
+    "box-hangars": "هناجر (خدمات)", "box-pergolas": "برجولات (خدمات)",
+    "box-sandwich": "ساندوتش بانل", "box-cladding": "كلادينج",
+    "box-fences": "شبوك", "box-tents": "بيوت شعر",
+    "work-sawater": "سواتر (معرض)", "work-mazallat": "مظلات (معرض)",
+    "work-tents": "خيام (معرض)", "work-pergolas": "برجولات (معرض)",
+    "work-hangars": "هناجر (معرض)", "work-qarmid": "قرميد (معرض)"
+  };
+
+  let allWorksCache = [];
+
+  function switchTab(tabId, btn) {
+    document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+    document.getElementById(tabId).classList.add('active');
+    btn.classList.add('active');
+  }
+
+  function previewImages(input) {
+    const box = document.getElementById('imgPreview');
+    box.innerHTML = '';
+    Array.from(input.files).forEach(file => {
+      const reader = new FileReader();
+      reader.onload = e => box.insertAdjacentHTML('beforeend', `<img src="${e.target.result}">`);
+      reader.readAsDataURL(file);
+    });
+  }
+
   function compress(file) {
-    return new Promise(function(res) {
-      var r = new FileReader();
-      r.onload = function(e) {
-        var img = new Image();
-        img.onload = function() {
-          var c = document.createElement('canvas');
-          var w = img.width > 800 ? 800 : img.width;
+    return new Promise(res => {
+      const r = new FileReader();
+      r.onload = e => {
+        const img = new Image();
+        img.onload = () => {
+          const c = document.createElement('canvas');
+          const w = img.width > 800 ? 800 : img.width;
           c.width = w; c.height = img.height * (w / img.width);
           c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
           res(c.toDataURL('image/jpeg', 0.75));
@@ -152,68 +246,130 @@
 
   async function postSheet(data) {
     await fetch(API, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain" }, body: JSON.stringify(data) });
+  }
+
+  async function delRow(row, btn) {
+    if (!confirm("هل أنت متأكد من الحذف؟")) return;
+    btn.disabled = true; btn.innerText = "...";
+    await postSheet({ action: "delete", row: Number(row) });
+    setTimeout(loadData, 1500);
+  }
+
+  async function hideSec(id, btn) {
+    btn.disabled = true; btn.innerText = "...";
+    await postSheet({ action: "add", title: "HIDE::" + id, desc: "", image: "" });
+    setTimeout(loadData, 1500);
+  }
+
+  async function addWork() {
+    const files = document.getElementById('wImg').files;
+    if (!files || files.length === 0) return document.getElementById('msg1').innerText = "اختر صورة واحدة على الأقل!";
+    const btn = document.getElementById('btnUpload');
+    const msg = document.getElementById('msg1');
+    btn.disabled = true;
+    const c = document.getElementById('cat').value;
+    const t = document.getElementById('wTitle').value.trim() || "عمل منفذ";
+    const d = document.getElementById('wDesc').value.trim();
+
+    for (let i = 0; i < files.length; i++) {
+      msg.innerText = `جاري رفع الصورة ${i + 1} من ${files.length}...`;
+      const img = await compress(files[i]);
+      await postSheet({ action: "add", title: c + "::" + t, desc: d, image: img });
+    }
+
+    msg.innerText = "تم نشر جميع الصور بنجاح! ✅";
+    btn.disabled = false;
+    document.getElementById('wTitle').value = "";
+    document.getElementById('wDesc').value = "";
+    document.getElementById('wImg').value = "";
+    document.getElementById('imgPreview').innerHTML = "";
     setTimeout(loadData, 1800);
   }
 
-  function delRow(row, btn) { btn.disabled = true; postSheet({ action: "delete", row: Number(row) }); }
-  function hideSec(id, btn) { btn.disabled = true; postSheet({ action: "add", title: "HIDE::" + id, desc: "", image: "" }); }
-
-  async function addWork() {
-    var f = document.getElementById('wImg').files[0];
-    if (!f) { document.getElementById('msg1').innerText = "اختر صورة!"; return; }
-    document.getElementById('msg1').innerText = "جاري الرفع...";
-    var img = await compress(f);
-    var c = document.getElementById('cat').value;
-    var t = document.getElementById('wTitle').value.trim() || "عمل منفذ";
-    var d = document.getElementById('wDesc').value.trim();
-    await postSheet({ action: "add", title: c + "::" + t, desc: d, image: img });
-    document.getElementById('msg1').innerText = "تم النشر!";
-    document.getElementById('wTitle').value = ""; document.getElementById('wDesc').value = ""; document.getElementById('wImg').value = "";
+  async function addSec() {
+    const n = document.getElementById('sName').value.trim();
+    const f = document.getElementById('sImg').files[0];
+    if (!n || !f) return document.getElementById('msg2').innerText = "أكمل اسم القسم والصورة!";
+    document.getElementById('msg2').innerText = "جاري إنشاء القسم...";
+    const img = await compress(f);
+    const loc = document.getElementById('sLoc').value;
+    const d = document.getElementById('sDesc').value.trim();
+    const id = (loc === "portfolio" ? "work-custom-" : "box-custom-") + Date.now();
+    await postSheet({ action: "add", title: `SECTION::${loc}::${id}::${n}`, desc: d, image: img });
+    document.getElementById('msg2').innerText = "تمت إضافة القسم بنجاح! ✅";
+    document.getElementById('sName').value = ""; document.getElementById('sDesc').value = ""; document.getElementById('sImg').value = "";
+    setTimeout(loadData, 1800);
   }
 
-  async function addSec() {
-    var n = document.getElementById('sName').value.trim();
-    var f = document.getElementById('sImg').files[0];
-    if (!n || !f) { document.getElementById('msg2').innerText = "أكمل الاسم والصورة!"; return; }
-    document.getElementById('msg2').innerText = "جاري الإنشاء...";
-    var img = await compress(f);
-    var loc = document.getElementById('sLoc').value;
-    var d = document.getElementById('sDesc').value.trim();
-    var id = (loc === "portfolio" ? "work-custom-" : "box-custom-") + Date.now();
-    await postSheet({ action: "add", title: "SECTION::" + loc + "::" + id + "::" + n, desc: d, image: img });
-    document.getElementById('msg2').innerText = "تمت الإضافة!";
-    document.getElementById('sName').value = ""; document.getElementById('sDesc').value = ""; document.getElementById('sImg').value = "";
+  function renderFilteredWorks() {
+    const selected = document.getElementById('filterCat').value;
+    const list = selected === "ALL" ? allWorksCache : allWorksCache.filter(w => w.cat === selected);
+    const container = document.getElementById('worksList');
+    if (list.length === 0) {
+      container.innerHTML = '<p style="grid-column:1/-1;text-align:center;color:#64748b;">لا توجد أعمال في هذا القسم.</p>';
+      return;
+    }
+    container.innerHTML = list.map(w => `
+      <div class="work-item">
+        <img src="${w.image}" loading="lazy">
+        <div class="work-info">
+          <div>
+            <span class="work-badge">${catNames[w.cat] || w.cat}</span>
+            <h5 class="work-title">${w.title}</h5>
+          </div>
+          <button class="btn-del" onclick="delRow(${w.row}, this)">🗑️ حذف العمل</button>
+        </div>
+      </div>
+    `).join('');
   }
 
   async function loadData() {
-    var res = await fetch(API + "?t=" + Date.now());
-    var data = await res.json();
-    var hidden = {}, cHtml = "", wHtml = "";
-    document.querySelectorAll('.dyn-opt').forEach(function(e) { e.remove(); });
+    const res = await fetch(API + "?t=" + Date.now());
+    const data = await res.json();
+    let hidden = {}, cHtml = "", customCount = 0;
+    allWorksCache = [];
+    document.querySelectorAll('.dyn-opt').forEach(e => e.remove());
 
-    data.forEach(function(it, i) {
-      var t = it.title || "", r = it.row ? Number(it.row) : i + 2;
-      if (t.startsWith("HIDE::")) hidden[t.replace("HIDE::", "").trim()] = r;
-      else if (t.startsWith("SECTION::")) {
-        var p = t.split("::");
-        document.getElementById('cat').insertAdjacentHTML('beforeend', '<option class="dyn-opt" value="' + p[2] + '">' + p[3] + ' (جديد)</option>');
-        cHtml += '<div class="row"><span>' + p[3] + '</span><button class="btn-red" onclick="delRow(' + r + ',this)">حذف</button></div>';
+    const filterSelect = document.getElementById('filterCat');
+    filterSelect.innerHTML = '<option value="ALL">عرض جميع الأقسام</option>';
+    Object.keys(catNames).forEach(k => filterSelect.insertAdjacentHTML('beforeend', `<option value="${k}">${catNames[k]}</option>`));
+
+    data.forEach((it, i) => {
+      const t = it.title || "", r = it.row ? Number(it.row) : i + 2;
+      if (t.startsWith("HIDE::")) {
+        hidden[t.replace("HIDE::", "").trim()] = r;
+      } else if (t.startsWith("SECTION::")) {
+        const p = t.split("::");
+        customCount++;
+        catNames[p[2]] = p[3];
+        document.getElementById('cat').insertAdjacentHTML('beforeend', `<option class="dyn-opt" value="${p[2]}">${p[3]} (جديد)</option>`);
+        filterSelect.insertAdjacentHTML('beforeend', `<option class="dyn-opt" value="${p[2]}">${p[3]}</option>`);
+        cHtml += `<div class="sec-row"><span>${p[3]}</span><button class="badge-btn bg-del" onclick="delRow(${r},this)">حذف</button></div>`;
       } else {
-        var s = t.indexOf("::");
-        var c = s !== -1 ? t.slice(0, s) : "عام";
-        var n = s !== -1 ? t.slice(s + 2) : t;
-        wHtml += '<div class="row"><div style="display:flex;align-items:center;gap:8px;"><img src="' + it.image + '" style="width:40px;height:40px;object-fit:cover;border-radius:4px;"><div><b>' + n + '</b><br><small style="color:#de9100;">' + c + '</small></div></div><button class="btn-red" onclick="delRow(' + r + ',this)">حذف</button></div>';
+        const s = t.indexOf("::");
+        const c = s !== -1 ? t.slice(0, s) : "عام";
+        const n = s !== -1 ? t.slice(s + 2) : t;
+        allWorksCache.push({ row: r, cat: c, title: n, image: it.image });
       }
     });
 
+    const hiddenCount = Object.keys(hidden).length;
+    document.getElementById('stWorks').innerText = allWorksCache.length;
+    document.getElementById('tabCount').innerText = allWorksCache.length;
+    document.getElementById('stHidden').innerText = hiddenCount;
+    document.getElementById('stActive').innerText = (baseSecs.length - hiddenCount) + customCount;
     document.getElementById('defSecs').innerHTML = baseSecs.map(function(arr) {
       var id = arr[0], name = arr[1];
       var h = hidden.hasOwnProperty(id);
-      return '<div class="row"><span>' + name + '</span>' + (h ? '<button class="btn-green" onclick="delRow(' + hidden[id] + ',this)">إظهار</button>' : '<button style="width:auto;padding:5px 10px;background:#64748b;" onclick="hideSec(\'' + id + '\',this)">إخفاء</button>') + '</div>';
+      return '<div class="sec-row"><span>' + name + '</span>' +
+        (h ? '<button class="badge-btn bg-show" onclick="delRow(' + hidden[id] + ',this)">إظهار بالقائمة</button>' :
+             '<button class="badge-btn bg-hide" onclick="hideSec(\'' + id + '\',this)">إخفاء مؤقت</button>') + '</div>';
     }).join('');
-    document.getElementById('customSecs').innerHTML = cHtml || "<small>لا يوجد</small>";
-    document.getElementById('worksList').innerHTML = wHtml || "<small>لا يوجد</small>";
+
+    document.getElementById('customSecs').innerHTML = cHtml || '<small style="color:#64748b;">لا توجد أقسام إضافية حالياً.</small>';
+    renderFilteredWorks();
   }
 </script>
 </body>
 </html>
+
