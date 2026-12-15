@@ -108,8 +108,7 @@
 
   window.doLogin = () => {
     signInWithEmailAndPassword(auth, email.value.trim(), pass.value.trim())
-      .catch(() => err.innerText = "بيانات الدخول غير صحيحة!");
-  };
+      .catch((e) => { alert(e.message); err.innerText = e.message; });
   window.doLogout = () => signOut(auth);
 </script>
 
