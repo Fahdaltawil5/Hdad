@@ -83,11 +83,10 @@
   <div id="worksList">جاري التحميل...</div>
 </div>
 
-<script type="module">
-  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-  import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-";
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js";></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js";></script>
 
+<script>
   const firebaseConfig = {
     apiKey: "AIzaSyBiQfgunAzefAkBz7WHsVZzywJop7YtcAg",
     authDomain: "fahd-7e551.firebaseapp.com",
@@ -97,22 +96,30 @@
     appId: "1:1030410611878:web:b1a20efeecf8982d665867"
   };
 
-  const app = initializeApp(firebaseConfig);
-  const auth = getAuth(app);
+  firebase.initializeApp(firebaseConfig);
+  const auth = firebase.auth();
 
-  onAuthStateChanged(auth, u => {
+  auth.onAuthStateChanged(function(u) {
     document.getElementById('loginBox').style.display = u ? 'none' : 'block';
     document.getElementById('panel').style.display = u ? 'block' : 'none';
     if (u) loadData();
   });
 
-  window.doLogin = () => {
-    signInWithEmailAndPassword(auth, email.value.trim(), pass.value.trim())
-      .catch((e) => { alert(e.message); err.innerText = e.message; });
-  window.doLogout = () => signOut(auth);
-</script>
+  function doLogin() {
+    var em = document.getElementById('email').value.trim();
+    var pw = document.getElementById('pass').value.trim();
+    if (!em || !pw) { alert("أدخل البريد وكلمة المرور"); return; }
+    auth.signInWithEmailAndPassword(em, pw)
+      .catch(function(e) {
+        alert("خطأ: " + e.message);
+        document.getElementById('err').innerText = e.message;
+      });
+  }
 
-<script>
+  function doLogout() {
+    auth.signOut();
+  }
+
   const API = "https://script.google.com/macros/s/AKfycbwL1qN7Nye-H_cmgn_Qfp9cOKLwTFA9vFNjAdUntpjGayNQX-bOVjwU9xndYn-PRbzq/exec";
 
   const baseSecs = [
@@ -126,13 +133,13 @@
   ];
 
   function compress(file) {
-    return new Promise(res => {
-      const r = new FileReader();
-      r.onload = e => {
-        const img = new Image();
-        img.onload = () => {
-          const c = document.createElement('canvas');
-          const w = img.width > 800 ? 800 : img.width;
+    return new Promise(function(res) {
+      var r = new FileReader();
+      r.onload = function(e) {
+        var img = new Image();
+        img.onload = function() {
+          var c = document.createElement('canvas');
+          var w = img.width > 800 ? 800 : img.width;
           c.width = w; c.height = img.height * (w / img.width);
           c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
           res(c.toDataURL('image/jpeg', 0.75));
@@ -148,54 +155,65 @@
     setTimeout(loadData, 1800);
   }
 
-  window.delRow = (row, btn) => { btn.disabled = true; postSheet({ action: "delete", row: Number(row) }); };
-  window.hideSec = (id, btn) => { btn.disabled = true; postSheet({ action: "add", title: "HIDE::" + id, desc: "", image: "" }); };
+  function delRow(row, btn) { btn.disabled = true; postSheet({ action: "delete", row: Number(row) }); }
+  function hideSec(id, btn) { btn.disabled = true; postSheet({ action: "add", title: "HIDE::" + id, desc: "", image: "" }); }
 
-  window.addWork = async () => {
-    if (!wImg.files[0]) return msg1.innerText = "اختر صورة!";
-    msg1.innerText = "جاري الرفع...";
-    const img = await compress(wImg.files[0]);
-    await postSheet({ action: "add", title: cat.value + "::" + (wTitle.value.trim() || "عمل منفذ"), desc: wDesc.value.trim(), image: img });
-    msg1.innerText = "تم النشر!"; wTitle.value = ""; wDesc.value = ""; wImg.value = "";
-  };
+  async function addWork() {
+    var f = document.getElementById('wImg').files[0];
+    if (!f) { document.getElementById('msg1').innerText = "اختر صورة!"; return; }
+    document.getElementById('msg1').innerText = "جاري الرفع...";
+    var img = await compress(f);
+    var c = document.getElementById('cat').value;
+    var t = document.getElementById('wTitle').value.trim() || "عمل منفذ";
+    var d = document.getElementById('wDesc').value.trim();
+    await postSheet({ action: "add", title: c + "::" + t, desc: d, image: img });
+    document.getElementById('msg1').innerText = "تم النشر!";
+    document.getElementById('wTitle').value = ""; document.getElementById('wDesc').value = ""; document.getElementById('wImg').value = "";
+  }
 
-  window.addSec = async () => {
-    if (!sName.value.trim() || !sImg.files[0]) return msg2.innerText = "أكمل الاسم والصورة!";
-    msg2.innerText = "جاري الإنشاء...";
-    const img = await compress(sImg.files[0]);
-    const id = (sLoc.value === "portfolio" ? "work-custom-" : "box-custom-") + Date.now();
-    await postSheet({ action: "add", title: `SECTION::${sLoc.value}::${id}::${sName.value.trim()}`, desc: sDesc.value.trim(), image: img });
-    msg2.innerText = "تمت الإضافة!"; sName.value = ""; sDesc.value = ""; sImg.value = "";
-  };
+  async function addSec() {
+    var n = document.getElementById('sName').value.trim();
+    var f = document.getElementById('sImg').files[0];
+    if (!n || !f) { document.getElementById('msg2').innerText = "أكمل الاسم والصورة!"; return; }
+    document.getElementById('msg2').innerText = "جاري الإنشاء...";
+    var img = await compress(f);
+    var loc = document.getElementById('sLoc').value;
+    var d = document.getElementById('sDesc').value.trim();
+    var id = (loc === "portfolio" ? "work-custom-" : "box-custom-") + Date.now();
+    await postSheet({ action: "add", title: "SECTION::" + loc + "::" + id + "::" + n, desc: d, image: img });
+    document.getElementById('msg2').innerText = "تمت الإضافة!";
+    document.getElementById('sName').value = ""; document.getElementById('sDesc').value = ""; document.getElementById('sImg').value = "";
+  }
 
-  window.loadData = async () => {
-    const res = await fetch(API + "?t=" + Date.now());
-    const data = await res.json();
-    let hidden = {}, cHtml = "", wHtml = "";
-    document.querySelectorAll('.dyn-opt').forEach(e => e.remove());
+  async function loadData() {
+    var res = await fetch(API + "?t=" + Date.now());
+    var data = await res.json();
+    var hidden = {}, cHtml = "", wHtml = "";
+    document.querySelectorAll('.dyn-opt').forEach(function(e) { e.remove(); });
 
-    data.forEach((it, i) => {
-      const t = it.title || "", r = it.row ? Number(it.row) : i + 2;
+    data.forEach(function(it, i) {
+      var t = it.title || "", r = it.row ? Number(it.row) : i + 2;
       if (t.startsWith("HIDE::")) hidden[t.replace("HIDE::", "").trim()] = r;
       else if (t.startsWith("SECTION::")) {
-        const p = t.split("::");
-        cat.insertAdjacentHTML('beforeend', `<option class="dyn-opt" value="${p[2]}">${p[3]} (جديد)</option>`);
-        cHtml += `<div class="row"><span>${p[3]}</span><button class="btn-red" onclick="delRow(${r},this)">حذف</button></div>`;
+        var p = t.split("::");
+        document.getElementById('cat').insertAdjacentHTML('beforeend', '<option class="dyn-opt" value="' + p[2] + '">' + p[3] + ' (جديد)</option>');
+        cHtml += '<div class="row"><span>' + p[3] + '</span><button class="btn-red" onclick="delRow(' + r + ',this)">حذف</button></div>';
       } else {
-        const s = t.indexOf("::");
-        const c = s !== -1 ? t.slice(0, s) : "عام";
-        const n = s !== -1 ? t.slice(s + 2) : t;
-        wHtml += `<div class="row"><div style="display:flex;align-items:center;gap:8px;"><img src="${it.image}" style="width:40px;height:40px;object-fit:cover;border-radius:4px;"><div><b>${n}</b><br><small style="color:#de9100;">${c}</small></div></div><button class="btn-red" onclick="delRow(${r},this)">حذف</button></div>`;
+        var s = t.indexOf("::");
+        var c = s !== -1 ? t.slice(0, s) : "عام";
+        var n = s !== -1 ? t.slice(s + 2) : t;
+        wHtml += '<div class="row"><div style="display:flex;align-items:center;gap:8px;"><img src="' + it.image + '" style="width:40px;height:40px;object-fit:cover;border-radius:4px;"><div><b>' + n + '</b><br><small style="color:#de9100;">' + c + '</small></div></div><button class="btn-red" onclick="delRow(' + r + ',this)">حذف</button></div>';
       }
     });
 
-    defSecs.innerHTML = baseSecs.map(([id, name]) => {
-      const h = hidden.hasOwnProperty(id);
-      return `<div class="row"><span>${name}</span>${h ? `<button class="btn-green" onclick="delRow(${hidden[id]},this)">إظهار</button>` : `<button style="width:auto;padding:5px 10px;background:#64748b;" onclick="hideSec('${id}',this)">إخفاء</button>`}</div>`;
+    document.getElementById('defSecs').innerHTML = baseSecs.map(function(arr) {
+      var id = arr[0], name = arr[1];
+      var h = hidden.hasOwnProperty(id);
+      return '<div class="row"><span>' + name + '</span>' + (h ? '<button class="btn-green" onclick="delRow(' + hidden[id] + ',this)">إظهار</button>' : '<button style="width:auto;padding:5px 10px;background:#64748b;" onclick="hideSec(\'' + id + '\',this)">إخفاء</button>') + '</div>';
     }).join('');
-    customSecs.innerHTML = cHtml || "<small>لا يوجد</small>";
-    worksList.innerHTML = wHtml || "<small>لا يوجد</small>";
-  };
+    document.getElementById('customSecs').innerHTML = cHtml || "<small>لا يوجد</small>";
+    document.getElementById('worksList').innerHTML = wHtml || "<small>لا يوجد</small>";
+  }
 </script>
 </body>
 </html>
