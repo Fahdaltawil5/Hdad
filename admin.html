@@ -349,7 +349,7 @@
         const s = t.indexOf("::");
         const c = s !== -1 ? t.slice(0, s) : "عام";
         const n = s !== -1 ? t.slice(s + 2) : t;
-        allWorksCache.push({ row: r, cat: c, title: n, image: it.image });
+        allWorksCache.push({ row: r, cat: c, title: n, desc: it.desc || "", image: it.image });
       }
     });
 
@@ -369,6 +369,54 @@
     document.getElementById('customSecs').innerHTML = cHtml || '<small style="color:#64748b;">لا توجد أقسام إضافية حالياً.</small>';
     renderFilteredWorks();
   }
+
+  function openEditModal(rowNum) {
+    const item = allWorksCache.find(w => w.row === rowNum);
+    if (!item) return;
+    document.getElementById('editCat').innerHTML = document.getElementById('cat').innerHTML;
+    document.getElementById('editRowNum').value = item.row;
+    document.getElementById('editOldImage').value = item.image;
+    document.getElementById('editCat').value = item.cat;
+    document.getElementById('editTitle').value = item.title;
+    document.getElementById('editDesc').value = item.desc || "";
+    document.getElementById('editImg').value = "";
+    document.getElementById('editMsg').innerText = "";
+    document.getElementById('editModal').style.display = 'flex';
+  }
+
+  function closeEditModal() {
+    document.getElementById('editModal').style.display = 'none';
+  }
+
+  async function saveWorkEdit() {
+    const btn = document.getElementById('btnSaveEdit');
+    const msg = document.getElementById('editMsg');
+    const rowNum = Number(document.getElementById('editRowNum').value);
+    const newCat = document.getElementById('editCat').value;
+    const newTitle = document.getElementById('editTitle').value.trim() || "عمل منفذ";
+    const newDesc = document.getElementById('editDesc').value.trim();
+    const fileInput = document.getElementById('editImg');
+
+    btn.disabled = true;
+    msg.innerText = "جاري حفظ التعديلات...";
+
+    let finalImg = document.getElementById('editOldImage').value;
+    if (fileInput.files && fileInput.files.length > 0) {
+      finalImg = await compress(fileInput.files[0]);
+    }
+
+    await postSheet({ action: "add", title: newCat + "::" + newTitle, desc: newDesc, image: finalImg });
+    await postSheet({ action: "delete", row: rowNum });
+
+    msg.innerText = "تم التعديل بنجاح! ✅";
+    btn.disabled = false;
+    setTimeout(() => {
+      closeEditModal();
+      loadData();
+    }, 1500);
+  }
+
+  
 </script>
 </body>
 </html>
