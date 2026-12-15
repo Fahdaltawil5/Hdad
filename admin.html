@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>إدارة الموقع | أبو سالم</title>
+  <style>
+    body { font-family: Tahoma, sans-serif; background: #f1f5f9; margin: 0; padding: 15px; color: #0f1e36; }
+    .box { max-width: 500px; margin: 20px auto; background: #fff; padding: 20px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.08); }
+    input, select, textarea, button { width: 100%; padding: 10px; margin-bottom: 10px; border-radius: 6px; border: 1px solid #cbd5e1; box-sizing: border-box; font-family: inherit; }
+    button { border: none; color: #fff; font-weight: bold; cursor: pointer; background: #0f1e36; }
+    .btn-gold { background: #de9100; }
+    .btn-red { background: #dc2626; width: auto; padding: 5px 10px; }
+    .btn-green { background: #16a34a; width: auto; padding: 5px 10px; }
+    .row { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; border-bottom: 1px solid #eee; font-size: 13px; }
+    #panel { display: none; }
+  </style>
+</head>
+<body>
+
+<div id="loginBox" class="box">
+  <h3 style="text-align:center;">🔐 تسجيل دخول الإدارة</h3>
+  <input type="email" id="email" placeholder="البريد الإلكتروني">
+  <input type="password" id="pass" placeholder="كلمة المرور">
+  <button onclick="doLogin()">دخول</button>
+  <p id="err" style="color:red; text-align:center;"></p>
+</div>
+
+<div id="panel" class="box">
+  <button class="btn-red" style="float:left;" onclick="doLogout()">خروج</button>
+  <h3>🛠 لوحة التحكم</h3>
+  <hr>
+
+  <h4>📸 إضافة عمل جديد</h4>
+  <select id="cat">
+    <optgroup label="خدماتنا">
+      <option value="box-mazallat">مظلات</option>
+      <option value="box-sawater">سواتر</option>
+      <option value="box-hangars">هناجر</option>
+      <option value="box-pergolas">برجولات</option>
+      <option value="box-sandwich">ساندوتش بانل</option>
+      <option value="box-cladding">كلادينج</option>
+      <option value="box-fences">شبوك</option>
+      <option value="box-tents">بيوت شعر</option>
+    </optgroup>
+    <optgroup label="من أعمالنا">
+      <option value="work-sawater">سواتر (معرض)</option>
+      <option value="work-mazallat">مظلات (معرض)</option>
+      <option value="work-tents">خيام وبيوت شعر (معرض)</option>
+      <option value="work-pergolas">برجولات (معرض)</option>
+      <option value="work-hangars">هناجر (معرض)</option>
+      <option value="work-qarmid">قرميد (معرض)</option>
+    </optgroup>
+  </select>
+  <input type="text" id="wTitle" placeholder="عنوان العمل (اختياري)">
+  <textarea id="wDesc" placeholder="وصف العمل (اختياري)" rows="2"></textarea>
+  <input type="file" id="wImg" accept="image/*">
+  <button class="btn-gold" onclick="addWork()">نشر العمل 🚀</button>
+  <p id="msg1" style="text-align:center; color:green; font-weight:bold;"></p>
+
+  <hr>
+  <h4>➕ إضافة قسم جديد</h4>
+  <select id="sLoc">
+    <option value="portfolio">قسم من أعمالنا (نافذة)</option>
+    <option value="services">قسم خدماتنا (قائمة)</option>
+  </select>
+  <input type="text" id="sName" placeholder="اسم القسم">
+  <textarea id="sDesc" placeholder="وصف القسم" rows="2"></textarea>
+  <input type="file" id="sImg" accept="image/*">
+  <button onclick="addSec()">إنشاء القسم</button>
+  <p id="msg2" style="text-align:center; color:green; font-weight:bold;"></p>
+
+  <hr>
+  <h4>📌 الأقسام الإضافية</h4>
+  <div id="customSecs"></div>
+
+  <hr>
+  <h4>👁️ إظهار / إخفاء الأقسام</h4>
+  <div id="defSecs"></div>
+
+  <hr>
+  <h4>🗑️ الأعمال المنشورة</h4>
+  <div id="worksList">جاري التحميل...</div>
+</div>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+  import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyBiQfgunAzefAkBz7WHsVZzywJop7YtcAg",
+    authDomain: "fahd-7e551.firebaseapp.com",
+    projectId: "fahd-7e551",
+    storageBucket: "fahd-7e551.firebasestorage.app",
+    messagingSenderId: "1030410611878",
+    appId: "1:1030410611878:web:b1a20efeecf8982d665867"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+
+  onAuthStateChanged(auth, u => {
+    document.getElementById('loginBox').style.display = u ? 'none' : 'block';
+    document.getElementById('panel').style.display = u ? 'block' : 'none';
+    if (u) loadData();
+  });
+
+  window.doLogin = () => {
+    signInWithEmailAndPassword(auth, email.value.trim(), pass.value.trim())
+      .catch(() => err.innerText = "بيانات الدخول غير صحيحة!");
+  };
+  window.doLogout = () => signOut(auth);
+</script>
+
+<script>
+  const API = "https://script.google.com/macros/s/AKfycbwL1qN7Nye-H_cmgn_Qfp9cOKLwTFA9vFNjAdUntpjGayNQX-bOVjwU9xndYn-PRbzq/exec";
+
+  const baseSecs = [
+    ["card-box-mazallat","مظلات (خدمات)"],["card-box-sawater","سواتر (خدمات)"],
+    ["card-box-hangars","هناجر (خدمات)"],["card-box-pergolas","برجولات (خدمات)"],
+    ["card-box-sandwich","ساندوتش بانل"],["card-box-cladding","كلادينج"],
+    ["card-box-fences","شبوك"],["card-box-tents","بيوت شعر"],
+    ["card-work-sawater","سواتر (معرض)"],["card-work-mazallat","مظلات (معرض)"],
+    ["card-work-tents","خيام (معرض)"],["card-work-pergolas","برجولات (معرض)"],
+    ["card-work-hangars","هناجر (معرض)"],["card-work-qarmid","قرميد (معرض)"]
+  ];
+
+  function compress(file) {
+    return new Promise(res => {
+      const r = new FileReader();
+      r.onload = e => {
+        const img = new Image();
+        img.onload = () => {
+          const c = document.createElement('canvas');
+          const w = img.width > 800 ? 800 : img.width;
+          c.width = w; c.height = img.height * (w / img.width);
+          c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+          res(c.toDataURL('image/jpeg', 0.75));
+        };
+        img.src = e.target.result;
+      };
+      r.readAsDataURL(file);
+    });
+  }
+
+  async function postSheet(data) {
+    await fetch(API, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain" }, body: JSON.stringify(data) });
+    setTimeout(loadData, 1800);
+  }
+
+  window.delRow = (row, btn) => { btn.disabled = true; postSheet({ action: "delete", row: Number(row) }); };
+  window.hideSec = (id, btn) => { btn.disabled = true; postSheet({ action: "add", title: "HIDE::" + id, desc: "", image: "" }); };
+
+  window.addWork = async () => {
+    if (!wImg.files[0]) return msg1.innerText = "اختر صورة!";
+    msg1.innerText = "جاري الرفع...";
+    const img = await compress(wImg.files[0]);
+    await postSheet({ action: "add", title: cat.value + "::" + (wTitle.value.trim() || "عمل منفذ"), desc: wDesc.value.trim(), image: img });
+    msg1.innerText = "تم النشر!"; wTitle.value = ""; wDesc.value = ""; wImg.value = "";
+  };
+
+  window.addSec = async () => {
+    if (!sName.value.trim() || !sImg.files[0]) return msg2.innerText = "أكمل الاسم والصورة!";
+    msg2.innerText = "جاري الإنشاء...";
+    const img = await compress(sImg.files[0]);
+    const id = (sLoc.value === "portfolio" ? "work-custom-" : "box-custom-") + Date.now();
+    await postSheet({ action: "add", title: `SECTION::${sLoc.value}::${id}::${sName.value.trim()}`, desc: sDesc.value.trim(), image: img });
+    msg2.innerText = "تمت الإضافة!"; sName.value = ""; sDesc.value = ""; sImg.value = "";
+  };
+
+  window.loadData = async () => {
+    const res = await fetch(API + "?t=" + Date.now());
+    const data = await res.json();
+    let hidden = {}, cHtml = "", wHtml = "";
+    document.querySelectorAll('.dyn-opt').forEach(e => e.remove());
+
+    data.forEach((it, i) => {
+      const t = it.title || "", r = it.row ? Number(it.row) : i + 2;
+      if (t.startsWith("HIDE::")) hidden[t.replace("HIDE::", "").trim()] = r;
+      else if (t.startsWith("SECTION::")) {
+        const p = t.split("::");
+        cat.insertAdjacentHTML('beforeend', `<option class="dyn-opt" value="${p[2]}">${p[3]} (جديد)</option>`);
+        cHtml += `<div class="row"><span>${p[3]}</span><button class="btn-red" onclick="delRow(${r},this)">حذف</button></div>`;
+      } else {
+        const s = t.indexOf("::");
+        const c = s !== -1 ? t.slice(0, s) : "عام";
+        const n = s !== -1 ? t.slice(s + 2) : t;
+        wHtml += `<div class="row"><div style="display:flex;align-items:center;gap:8px;"><img src="${it.image}" style="width:40px;height:40px;object-fit:cover;border-radius:4px;"><div><b>${n}</b><br><small style="color:#de9100;">${c}</small></div></div><button class="btn-red" onclick="delRow(${r},this)">حذف</button></div>`;
+      }
+    });
+
+    defSecs.innerHTML = baseSecs.map(([id, name]) => {
+      const h = hidden.hasOwnProperty(id);
+      return `<div class="row"><span>${name}</span>${h ? `<button class="btn-green" onclick="delRow(${hidden[id]},this)">إظهار</button>` : `<button style="width:auto;padding:5px 10px;background:#64748b;" onclick="hideSec('${id}',this)">إخفاء</button>`}</div>`;
+    }).join('');
+    customSecs.innerHTML = cHtml || "<small>لا يوجد</small>";
+    worksList.innerHTML = wHtml || "<small>لا يوجد</small>";
+  };
+</script>
+</body>
+</html>
