@@ -1121,7 +1121,6 @@ function closePortfolioModal() {
     document.getElementById('portfolioModal').style.display = 'none';
     document.body.style.overflow = 'auto';
 }
-function resizeImg(file) {
 
 
 var servicesMap = {
@@ -1139,19 +1138,17 @@ async function loadSiteWorks() {
     var res = await fetch(SCRIPT_URL + "?t=" + new Date().getTime());
     var works = await res.json();
     portfolioStorage = {};
-    var hiddenMap={}; 
-    document.querySelectorAll('.dynamic-added-item, .dynamic-custom-section, .dynamic-option').forEach(function(el) { el.remove(); });
+    var hiddenMap = {};
+    document.querySelectorAll('.dynamic-added-item, .dynamic-custom-section').forEach(function(el) { el.remove(); });
 
-    works.forEach(function(item, idx) {
+    works.forEach(function(item) {
         var raw = item.title || "";
-        var rowNum = item.row ? Number(item.row) : (idx + 2);
         if (raw.startsWith("HIDE::")) {
-            hiddenMap[raw.replace("HIDE::", "").trim()] = rowNum;
+            hiddenMap[raw.replace("HIDE::", "").trim()] = true;
         } else if (raw.startsWith("SECTION::")) {
             var p = raw.split("::");
-            var loc = p.at(1), secId = p.at(2), secName = p.at(3) || "قسم جديد";
-            
-                        if (loc === "portfolio") {
+            var loc = p[1], secId = p[2], secName = p[3] || "قسم جديد";
+            if (loc === "portfolio") {
                 var pGrid = document.querySelector('#portfolio-section > div:last-child');
                 if (pGrid) pGrid.insertAdjacentHTML('beforeend', '<div class="portfolio-card dynamic-custom-section" onclick="openPortfolioModal(\'' + secId + '\',\'' + secName + '\')" style="cursor:pointer; background:#fff; border-radius:12px; overflow:hidden; border:1px solid #e2e8f0;"><img src="' + item.image + '" style="width:100%!important; height:220px!important; object-fit:cover!important;"><div style="padding:15px; font-weight:bold; color:#fff; background:#0f1e36; display:flex; justify-content:space-between;"><span>' + secName + '</span><span style="color:#de9100;">عرض ↗</span></div></div>');
             } else {
@@ -1161,14 +1158,14 @@ async function loadSiteWorks() {
             }
         }
     });
-    
+
     defaultSections.forEach(function(s) {
         var el = document.getElementById(s.id);
         var hid = hiddenMap.hasOwnProperty(s.id);
         if (el) el.style.display = hid ? 'none' : '';
-            });
-    
-    works.forEach(function(item, idx) {
+    });
+
+    works.forEach(function(item) {
         var raw = item.title || "";
         if (raw.startsWith("SECTION::") || raw.startsWith("HIDE::")) return;
         var sep = raw.indexOf("::");
@@ -1180,14 +1177,12 @@ async function loadSiteWorks() {
         } else if (servicesMap[cat]) {
             var box = document.getElementById(servicesMap[cat]);
             if (box) {
-                var html = '<div class="dynamic-added-item" style="background:#fff; border:1px solid #e2e8f0; border-radius:8px; overflow:hidden; margin-top:10px;"><img src="' + item.image + '" style="width:100%; height:180px; object-fit:cover;"><div style="padding:10px; text-align:right;"><h5>' + title + '</h5></div></div>';
+                var html = '<div class="dynamic-added-item" style="background:#fff; border:1px solid #e2e8f0; border-radius:8px; overflow:hidden; margin-top:10px;"><img src="' + item.image + '" style="width:100%; height:180px; object-fit:cover;"><div style="padding:10px; text-align:right;"><h5>' + title + '</h5>' + (item.desc ? '<p style="font-size:14px; color:#64748b; margin-top:4px;">' + item.desc + '</p>' : '') + '</div></div>';
                 var inner = box.querySelector('.service-dynamic-works');
                 if (inner) inner.insertAdjacentHTML('beforeend', html); else box.insertAdjacentHTML('beforeend', html);
             }
         }
-        
     });
-
 }
 window.addEventListener("load", loadSiteWorks);
 //    
